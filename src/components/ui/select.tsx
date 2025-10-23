@@ -155,59 +155,117 @@ export const Select = ({
   )
 }
 
-export const SelectTrigger = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  ({ className, children, ...props }, ref) => (
-    <button
-      ref={ref}
-      className={cn(
-        'flex h-10 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left shadow-sm transition-colors',
-        'focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2 focus:border-primary',
-        'hover:border-gray-400',
-        className
-      )}
-      {...props}
-    >
-      {children}
-      <ChevronDown className="h-4 w-4 opacity-50" />
-    </button>
-  )
-)
+export const SelectTrigger = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement> & {
+    isOpen?: boolean
+    setIsOpen?: (value: boolean) => void
+  }
+>(({ className, children, isOpen, setIsOpen, disabled, ...props }, ref) => (
+  <button
+    ref={ref}
+    type="button"
+    disabled={disabled}
+    onClick={() => setIsOpen && setIsOpen(!isOpen)}
+    className={cn(
+      'flex h-10 w-full items-center justify-between rounded-md border border-gray-300 bg-white px-3 py-2 text-left shadow-sm transition-colors',
+      'focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2 focus:border-primary',
+      'hover:border-gray-400',
+      disabled && 'opacity-50 cursor-not-allowed',
+      className
+    )}
+    {...props}
+  >
+    {children}
+    <ChevronDown className={cn('h-4 w-4 opacity-50 transition-transform', isOpen && 'rotate-180')} />
+  </button>
+))
 SelectTrigger.displayName = 'SelectTrigger'
 
-export const SelectContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, children, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(
-        'relative z-50 min-w-[8rem] overflow-hidden rounded-md border border-gray-200 bg-white p-1 shadow-lg',
-        className
-      )}
-      {...props}
-    >
-      {children}
+export const SelectContent = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & {
+    isOpen?: boolean
+    currentValue?: string
+    onValueChange?: (value: string) => void
+    setIsOpen?: (value: boolean) => void
+  }
+>(({ className, children, isOpen, currentValue, onValueChange, setIsOpen, ...props }, ref) => {
+  if (!isOpen) return null
+
+  return (
+    <div className="absolute z-50 mt-1 w-full">
+      <div
+        ref={ref}
+        className={cn(
+          'min-w-[8rem] overflow-auto rounded-md border border-gray-200 bg-white p-1 shadow-lg max-h-60',
+          className
+        )}
+        {...props}
+      >
+        {React.Children.map(children, (child) => {
+          if (React.isValidElement(child) && child.type === SelectItem) {
+            return React.cloneElement(child, {
+              onSelect: onValueChange,
+              currentValue: currentValue,
+              onClose: () => setIsOpen && setIsOpen(false)
+            } as any)
+          }
+          return child
+        })}
+      </div>
     </div>
   )
-)
+})
 SelectContent.displayName = 'SelectContent'
 
-export const SelectItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { value: string }>(
-  ({ className, children, ...props }, ref) => (
+export const SelectItem = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & {
+    value: string
+    onSelect?: (value: string) => void
+    currentValue?: string
+    onClose?: () => void
+  }
+>(({ className, children, value, onSelect, currentValue, onClose, ...props }, ref) => {
+  const isSelected = value === currentValue
+
+  const handleClick = () => {
+    onSelect?.(value)
+    onClose?.()
+  }
+
+  return (
     <div
       ref={ref}
+      role="option"
+      aria-selected={isSelected}
+      onClick={handleClick}
       className={cn(
         'relative flex w-full cursor-pointer select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors',
-        'hover:bg-gray-100 focus:bg-gray-100',
+        'hover:bg-[rgb(121,92,250)] hover:text-white focus:bg-[rgb(121,92,250)] focus:text-white',
+        isSelected && 'bg-[rgb(121,92,250)] text-white',
         className
       )}
       {...props}
     >
-      {children}
+      <span className="flex-1">{children}</span>
+      {isSelected && <Check className="ml-2 h-4 w-4" />}
     </div>
   )
-)
+})
 SelectItem.displayName = 'SelectItem'
 
-export const SelectValue = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(
-  ({ className, ...props }, ref) => <span ref={ref} className={cn('block truncate', className)} {...props} />
-)
+export const SelectValue = React.forwardRef<
+  HTMLSpanElement,
+  React.HTMLAttributes<HTMLSpanElement> & { placeholder?: string }
+>(({ className, children, placeholder, ...props }, ref) => {
+  const content = children || (placeholder && <span className="text-gray-500">{placeholder}</span>)
+
+  return (
+    <span ref={ref} className={cn('block truncate', className)} {...props}>
+      {content}
+    </span>
+  )
+})
 SelectValue.displayName = 'SelectValue'
