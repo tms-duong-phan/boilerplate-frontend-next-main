@@ -13,7 +13,6 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       onCheckedChange?.(e.target.checked)
     }
-
     return (
       <div className="flex items-start space-x-2">
         <div className="relative">
