@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
+import { AlertCircle } from 'lucide-react'
 
 // Validate bằng zod
 const formSchema = z
@@ -68,7 +69,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-md shadow-none">
         <CardContent className="space-y-6 pt-7 m-10 overflow-visible">
           <form onSubmit={handleSubmit(onSubmit)}>
-            {/*email*/}
+            {/* email */}
             <div className="space-y-4 mb-4">
               <label htmlFor="email" className="text-s text-gray-700">
                 Email
@@ -77,52 +78,78 @@ export default function LoginPage() {
                 <input
                   id="email"
                   placeholder="Enter username"
-                  className={`rounded-md w-full border px-3 py-2 placeholder:text-gray-400 ${
+                  className={`rounded-md w-full border px-3 py-2 pr-10 placeholder:text-gray-400 ${
                     errors.email ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                   {...register('email')}
                 />
-                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
+                {errors.email && (
+                  <>
+                    <AlertCircle
+                      size={18}
+                      className="absolute right-3 top-1/3 -translate-y-1/2 text-red-500 pointer-events-none"
+                    />
+                    <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+                  </>
+                )}
               </div>
             </div>
 
-            {/*password*/}
+            {/* password */}
             <div className="space-y-4 mb-4">
               <label htmlFor="password" className="text-s text-gray-700">
                 Password
               </label>
-              <div>
+              <div className="relative">
                 <input
                   id="password"
                   type="password"
                   placeholder="********"
-                  className={`rounded-md w-full border px-3 py-2 placeholder:text-gray-400 ${
+                  className={`rounded-md w-full border px-3 py-2 pr-10 placeholder:text-gray-400 ${
                     errors.password ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                   {...register('password')}
                 />
-                {errors.password && <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>}
+                {errors.password && (
+                  <>
+                    <AlertCircle
+                      size={18}
+                      className="absolute right-3 top-1/3 -translate-y-1/2 text-red-500 pointer-events-none"
+                    />
+                    <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
+                  </>
+                )}
               </div>
             </div>
 
-            {/* confirmPassword*/}
+            {/* confirmPassword */}
             <div className="space-y-4 mb-4">
-              <label>Confirm Password</label>
-              <div>
+              <label htmlFor="confirmPassword" className="text-s text-gray-700">
+                Confirm Password
+              </label>
+              <div className="relative">
                 <input
                   id="confirmPassword"
                   type="password"
                   placeholder="Confirm Password"
-                  className={`rounded-md w-full border px-3 py-2 placeholder:text-gray-400 ${
+                  className={`rounded-md w-full border px-3 py-2 pr-10 placeholder:text-gray-400 ${
                     errors.confirmPassword ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                   {...register('confirmPassword')}
                 />
+                {errors.confirmPassword && (
+                  <>
+                    <AlertCircle
+                      size={18}
+                      className="absolute right-3 top-1/3 -translate-y-1/2 text-red-500 pointer-events-none"
+                    />
+                    <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>
+                  </>
+                )}
               </div>
-              {errors.confirmPassword && <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>}
             </div>
 
-            {/* Remember Me*/}
+            {/* Remember Me */}
             <div className="flex items-center space-x-2 mb-4">
               <Checkbox id="remember" checked={rememberMe} onCheckedChange={setRememberMe} />
               <label htmlFor="remember" className="text-sm text-gray-700 ">
@@ -130,7 +157,7 @@ export default function LoginPage() {
               </label>
             </div>
 
-            {/* Switch*/}
+            {/* Switch */}
             <div className="flex items-center space-x-3 mb-4">
               <Switch id="switch" checked={switchOn} onCheckedChange={setSwitchOn} />
               <label htmlFor="switch" className="text-sm text-gray-700">
@@ -138,7 +165,7 @@ export default function LoginPage() {
               </label>
             </div>
 
-            {/* Radio*/}
+            {/* Radio */}
             <RadioGroup
               options={[
                 { value: '1', label: 'Radio selection 1' },
@@ -150,7 +177,7 @@ export default function LoginPage() {
               className="mb-4"
             />
 
-            {/* Dropdown*/}
+            {/* Dropdown */}
             <div className="space-y-4 mb-4">
               <label htmlFor="dropdown" className="text-s text-gray-700">
                 Dropdown Title
@@ -167,7 +194,7 @@ export default function LoginPage() {
               </Select>
             </div>
 
-            {/* Button */}
+            {/* Buttons */}
             <div className="flex justify-between pt-2">
               <Button
                 type="button"
